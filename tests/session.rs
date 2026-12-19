@@ -166,6 +166,15 @@ async fn status_works_offline() {
 }
 
 #[tokio::test]
+async fn signing_out_works_offline() {
+    let w = world().await;
+    w.first_login().await;
+    w.servers.set_offline(true);
+    assert_eq!(w.run().logout(false).await.unwrap().as_deref(), Some(EMAIL));
+    assert_eq!(w.run().status().await.unwrap(), None);
+}
+
+#[tokio::test]
 async fn a_session_revoked_elsewhere_ends_here() {
     let w = world().await;
     w.first_login().await;
