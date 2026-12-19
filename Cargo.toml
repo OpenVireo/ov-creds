@@ -1,0 +1,40 @@
+[package]
+name = "ov-creds"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0"
+description = "Keep git, Docker and SSH credentials in an OpenVireo vault"
+repository = "https://github.com/openvireo/ov-creds"
+publish = false
+
+[dependencies]
+# The OpenVireo core, from a release tag. The package is openvireo-core; its library is ov_core.
+openvireo-core = { git = "https://github.com/openvireo/openvireo-core", tag = "v1.2.2" }
+
+# What the Host is made of
+async-trait = "0.1"
+base64 = "0.22"
+dirs = "7"
+hex = "0.4"
+keyring = "4.2"     # macOS Keychain, Windows Credential Manager, Linux Secret Service
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }
+zeroize = "1"
+
+# The command line
+clap = { version = "4", features = ["derive"] }
+rpassword = "7"
+
+[dev-dependencies]
+# In-memory account and sync servers, so the tests need no network.
+ov-testkit = { git = "https://github.com/openvireo/openvireo-core", tag = "v1.2.2" }
+tempfile = "3"
+
+# Signing in runs Argon2id over 64 MiB. Without these, a debug build takes seconds to do it.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
