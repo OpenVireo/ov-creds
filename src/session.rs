@@ -93,6 +93,29 @@ impl Session {
         Ok(account)
     }
 
+    /// The signed-in account with its keys in memory, so that its vaults can be opened.
+    pub async fn unlock(&self, prompt: &dyn Prompt) -> Result<Account, OvError> {
+        let Some(account) = self.account().await? else {
+            return Err(OvError::new(OvErrorCode::SignedOut, "not signed in; run `ov-creds login` first"));
+        };
+        let question = format!("OpenVireo password for {}", account.email().unwrap_or_default());
+        let mut tries = 3;
+        loop {
+            let password = prompt.secret(&question)?.as_bytes().to_vec();
+            tries -= 1;
+            match account.unlock(password, None, CancelToken::new()).await {
+                Ok(mut unlocked) => {
+                    unlocked.auk.zeroize();
+                    return Ok(account);
+                }
+                Err(e) if e.code == OvErrorCode::Unauthorized && tries > 0 => {
+                    prompt.say("That password isn't right. Try again.");
+                }
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
     /// Who is signed in, checked with the server when it can be reached.
     pub async fn status(&self) -> Result<Option<Status>, OvError> {
         let Some(account) = self.account().await? else { return Ok(None) };

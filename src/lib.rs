@@ -6,7 +6,10 @@
 #![forbid(unsafe_code)]
 
 pub mod cache;
+pub mod creds;
+pub mod git;
 pub mod host;
 pub mod prompt;
 pub mod session;
+pub mod setup;
 pub mod store;
